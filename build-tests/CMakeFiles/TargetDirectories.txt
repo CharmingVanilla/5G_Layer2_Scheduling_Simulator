@@ -1,5 +1,0 @@
-/Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests/CMakeFiles/scheduler_tests.dir
-/Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests/CMakeFiles/ue_tests.dir
-/Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests/CMakeFiles/test.dir
-/Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests/CMakeFiles/edit_cache.dir
-/Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests/CMakeFiles/rebuild_cache.dir

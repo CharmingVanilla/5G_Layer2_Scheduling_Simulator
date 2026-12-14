@@ -1,8 +1,0 @@
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/L2_simulator.dir
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/scheduler_tests.dir
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/simulation_tests.dir
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/ue_tests.dir
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/producer_consumer.dir
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/test.dir
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/edit_cache.dir
-/Users/linda/Desktop/learning/Layer2_Simulator/build-local/CMakeFiles/rebuild_cache.dir

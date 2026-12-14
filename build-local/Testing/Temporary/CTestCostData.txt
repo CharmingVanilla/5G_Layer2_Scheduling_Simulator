@@ -1,4 +1,0 @@
-ue_tests 6 0.000343479
-scheduler_tests 6 0.000892715
-simulation_tests 3 0.0900836
----
