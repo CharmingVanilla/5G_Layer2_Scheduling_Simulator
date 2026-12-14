@@ -1,0 +1,43 @@
+Start testing: Sep 21 20:51 CEST
+----------------------------------------------------------
+1/2 Testing: ue_tests
+1/2 Test: ue_tests
+Command: "/Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests/ue_tests"
+Directory: /Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests
+"ue_tests" start time: Sep 21 20:51 CEST
+Output:
+----------------------------------------------------------
+UE initialization test passed.
+UE successful transmission test passed.
+UE failed transmission test passed.
+UE BLER calculation test passed.
+UE BLER without transmission test passed.
+UE average throughput test passed.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"ue_tests" end time: Sep 21 20:51 CEST
+"ue_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/2 Testing: scheduler_tests
+2/2 Test: scheduler_tests
+Command: "/Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests/scheduler_tests"
+Directory: /Users/linda/Desktop/learning/5G_Layer2_Scheduling Simulator/build-tests
+"scheduler_tests" start time: Sep 21 20:51 CEST
+Output:
+----------------------------------------------------------
+Round-robin order test passed.
+CQI range test passed.
+
+All tests passed!
+<end of output>
+Test time =   3.08 sec
+----------------------------------------------------------
+Test Passed.
+"scheduler_tests" end time: Sep 21 20:51 CEST
+"scheduler_tests" time elapsed: 00:00:03
+----------------------------------------------------------
+
+End testing: Sep 21 20:51 CEST

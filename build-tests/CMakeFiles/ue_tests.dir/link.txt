@@ -1,0 +1,1 @@
+/usr/bin/c++  -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/ue_tests.dir/tests/ue_tests.cpp.o CMakeFiles/ue_tests.dir/src/UE.cpp.o -o ue_tests
