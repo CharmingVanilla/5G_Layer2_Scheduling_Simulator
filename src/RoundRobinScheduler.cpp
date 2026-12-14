@@ -1,8 +1,8 @@
 #include "RoundRobinScheduler.h"
 #include <stdexcept> // for std::runtime_error
 
-RoundRobinScheduler::RoundRobinScheduler()
-    : currentIndex(0) // starts with index 0
+RoundRobinScheduler::RoundRobinScheduler() //constructor
+    : currentIndex(0) // initialization with index 0
     {}
 
 UE& RoundRobinScheduler::selectUE(std::vector<UE>& users) {

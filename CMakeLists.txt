@@ -44,6 +44,18 @@ add_executable(
     src/UE.cpp
 )
 
+find_package(Threads REQUIRED)
+
+add_executable(
+    producer_consumer
+    examples/producer_consumer.cpp
+)
+
+target_link_libraries(
+    producer_consumer
+    PRIVATE Threads::Threads
+)
+
 enable_testing()
 add_test(NAME ue_tests COMMAND ue_tests)
 add_test(NAME simulation_tests COMMAND simulation_tests)

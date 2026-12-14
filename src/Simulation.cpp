@@ -1,22 +1,52 @@
 #include "Simulation.h"
 #include "RadioModel.h"
+#include <stdexcept>
 
+namespace {
+constexpr Position baseStationPosition{0.0, 0.0};
+constexpr double baseStationTransmitPowerDbm = 30.0;
+constexpr double ttiDurationSeconds = 0.001;
+}
 
 std::vector<UE> runSimulation(
     int numberOfTTIs,
     int allocatedRBs,
+    int D,
     Scheduler& scheduler
 ){
-std::vector<UE> users;
+    if (D < 0) {
+        throw std::invalid_argument("CQI delay must be non-negative.");
+    }
 
-    users.emplace_back(1, 10);
-    users.emplace_back(2, 7);
-    users.emplace_back(3, 13);
+    std::vector<UE> users;
+    users.emplace_back(1, Position{100.0, 0.0}, Velocity{1.0, 0.0});
+    users.emplace_back(2, Position{500.0, 0.0}, Velocity{3.0, 0.0});
+    users.emplace_back(3, Position{1000.0, 0.0}, Velocity{5.0, 0.0});
 
+    for (UE& user : users) {
+        const int initialCqi = RadioModel::calculateCqi(
+            user.getPosition(),
+            baseStationPosition,
+            baseStationTransmitPowerDbm
+        );
+        user.updateActualCqi(initialCqi);
+
+        // Hold the initial CQI during startup until delayed reports are available.
+        for (int sample = 0; sample < D; ++sample) {
+            user.updateActualCqi(initialCqi);
+        }
+        user.updateReportedCqi(D);
+    }
 
     for (int tti = 0; tti < numberOfTTIs; ++tti) {
         for (UE& user : users) {
-            RadioModel::updateCqi(user.cqi);
+            user.updatePosition(ttiDurationSeconds);
+            user.updateActualCqi(RadioModel::calculateCqi(
+                user.getPosition(),
+                baseStationPosition,
+                baseStationTransmitPowerDbm
+            ));
+            user.updateReportedCqi(D);
         }
 
         UE& selectedUE =
@@ -24,20 +54,20 @@ std::vector<UE> users;
 
         double estimatedThroughput =
             RadioModel::calculateThroughput(
-                selectedUE.cqi,
+                selectedUE.getReportedCqi(),
                 allocatedRBs
             );
 
         bool success =
             RadioModel::isTransmissionSuccessful(
-                selectedUE.cqi
+                selectedUE.getActualCqi()
             );
 
         double deliveredThroughput =
             success ? estimatedThroughput : 0.0;
 
         for (UE& user : users) {
-            if (user.id == selectedUE.id) {
+            if (user.getId() == selectedUE.getId()) {
                 user.updateAverageThroughput(
                     deliveredThroughput
                 );
@@ -53,5 +83,4 @@ std::vector<UE> users;
     }
 
     return users;
-
 }

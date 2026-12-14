@@ -16,15 +16,15 @@ UE& ProportionalFairScheduler::selectUE(std::vector<UE>& users) {
     double bestMetric =
         -std::numeric_limits<double>::infinity(); //initialization to negative infinity
 
-    for (int i = 0; i < static_cast<int>(users.size()); ++i) {
+    for (int i = 0; i < static_cast<int>(users.size()); i++) {
         double estimatedRate =
             RadioModel::calculateThroughput(
-                users[i].cqi,
+                users[i].getReportedCqi(),
                 10 //alloctae PRBs
             );
 
         double denominator =
-            users[i].averageThroughput;
+            users[i].getAverageThroughput();
 
         if (denominator < 0.001) {
             denominator = 0.001;

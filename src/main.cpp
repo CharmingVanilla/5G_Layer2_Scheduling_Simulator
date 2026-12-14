@@ -5,7 +5,6 @@
 #include "RadioModel.h"
 #include "ProportionalFairScheduler.h"
 #include <string>
-#include "scheduler.h"
 #include "Simulation.h"
 
 
@@ -14,8 +13,8 @@ double calculateJainFairness(const std::vector<UE>& users) {
     double squareSum = 0.0;
 
     for (const UE& user : users) {
-        sum += user.totalThroughput;
-        squareSum += user.totalThroughput * user.totalThroughput;
+        sum += user.getTotalThroughput();
+        squareSum += user.getTotalThroughput() * user.getTotalThroughput();
     }
 
     if (squareSum == 0.0) {
@@ -41,17 +40,17 @@ void printResults(
         << " Results =====\n";
 
     for (const UE& user : users) {
-        totalSystemThroughput += user.totalThroughput;
-        totalTransmissions += user.transmissionCount;
-        totalFailures += user.failedTransmissionCount;
+        totalSystemThroughput += user.getTotalThroughput();
+        totalTransmissions += user.getTransmissionCount();
+        totalFailures += user.getFailedTransmissionCount();
 
         std::cout
-            << "UE " << user.id
-            << " | CQI: " << user.cqi
+            << "UE " << user.getId()
+            << " | CQI: " << user.getReportedCqi()
             << " | Scheduling Count: "
-            << user.transmissionCount
+            << user.getTransmissionCount()
             << " | Throughput: "
-            << user.totalThroughput
+            << user.getTotalThroughput()
             << " | BLER: "
             << user.calculateBler() * 100.0
             << "%\n";
@@ -78,120 +77,6 @@ void printResults(
 
 
 
-
-
-
-
-/*move to runSimulation function
-
-std::vector<UE> runRoundRobinSimulation(
-    int numberOfTTIs,
-    int allocatedRBs
-) {
-    std::vector<UE> users;
-
-    users.emplace_back(1, 10);
-    users.emplace_back(2, 7);
-    users.emplace_back(3, 13);
-
-    RoundRobinScheduler scheduler;
-
-    for (int tti = 0; tti < numberOfTTIs; ++tti) {
-        for (UE& user : users) {
-            RadioModel::updateCqi(user.cqi);
-        }
-
-        UE& selectedUE =
-            scheduler.selectUE(users);
-
-        double estimatedThroughput =
-            RadioModel::calculateThroughput(
-                selectedUE.cqi,
-                allocatedRBs
-            );
-
-        bool success =
-            RadioModel::isTransmissionSuccessful(
-                selectedUE.cqi
-            );
-
-        double deliveredThroughput =
-            success ? estimatedThroughput : 0.0;
-
-        for (UE& user : users) {
-            if (user.id == selectedUE.id) {
-                user.updateAverageThroughput(
-                    deliveredThroughput
-                );
-            } else {
-                user.updateAverageThroughput(0.0);
-            }
-        }
-
-        selectedUE.recordTransmission(
-            deliveredThroughput,
-            success
-        );
-    }
-
-    return users;
-}
-
-
-std::vector<UE> runProportionalFairSimulation(
-    int numberOfTTIs,
-    int allocatedRBs
-) {
-    std::vector<UE> users;
-
-    users.emplace_back(1, 10);
-    users.emplace_back(2, 7);
-    users.emplace_back(3, 13);
-
-    ProportionalFairScheduler scheduler;
-
-    for (int tti = 0; tti < numberOfTTIs; ++tti) {
-        for (UE& user : users) {
-            RadioModel::updateCqi(user.cqi);
-        }
-
-        UE& selectedUE =
-            scheduler.selectUE(users);
-
-        double estimatedThroughput =
-            RadioModel::calculateThroughput(
-                selectedUE.cqi,
-                allocatedRBs
-            );
-
-        bool success =
-            RadioModel::isTransmissionSuccessful(
-                selectedUE.cqi
-            );
-
-        double deliveredThroughput =
-            success ? estimatedThroughput : 0.0;
-
-        for (UE& user : users) {
-            if (user.id == selectedUE.id) {
-                user.updateAverageThroughput(
-                    deliveredThroughput
-                );
-            } else {
-                user.updateAverageThroughput(0.0);
-            }
-        }
-
-        selectedUE.recordTransmission(
-            deliveredThroughput,
-            success
-        );
-    }
-
-    return users;
-}
-
-
 */ 
 
 
@@ -199,6 +84,7 @@ std::vector<UE> runProportionalFairSimulation(
 int main() {
     const int numberOfTTIs = 1000;
     const int allocatedRBs = 10;
+    const int cqiDelayTTIs = 2;
 
     RoundRobinScheduler rr;
     ProportionalFairScheduler pf;
@@ -207,6 +93,7 @@ int main() {
         runSimulation(
             numberOfTTIs,
             allocatedRBs,
+            cqiDelayTTIs,
             rr
         );
 
@@ -215,6 +102,7 @@ int main() {
         runSimulation(
             numberOfTTIs,
             allocatedRBs,
+            cqiDelayTTIs,
             pf
 
         );

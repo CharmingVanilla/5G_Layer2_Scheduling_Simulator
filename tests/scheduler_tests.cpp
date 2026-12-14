@@ -7,15 +7,21 @@
 #include "ProportionalFairScheduler.h"
 #include <stdexcept>
 
+UE makeUE(int id, int cqi) {
+    UE user(id, Position{0.0, 0.0}, Velocity{0.0, 0.0});
+    user.updateActualCqi(cqi);
+    user.updateReportedCqi(0);
+    return user;
+}
+
 void testCqiRange() {
-    RadioModel::setSeed(42);
-
-    int cqi = 10;
-
-    for (int i = 0; i < 1000; ++i) {
-        RadioModel::updateCqi(cqi);
-
-        if(cqi<1 || cqi>15){
+    for (double distance = 1.0; distance <= 100000.0; distance *= 2.0) {
+        const int cqi = RadioModel::calculateCqi(
+            Position{distance, 0.0},
+            Position{0.0, 0.0},
+            30.0
+        );
+        if (cqi < 1 || cqi > 15) {
             throw std::runtime_error("CQI should always be in the range [1, 15]");
         }
     }
@@ -25,28 +31,28 @@ void testCqiRange() {
 
 //RoundRobin Tests
 void testRoundRobinOrder() {
- 
+
     std::vector<UE> users;
 
-    users.emplace_back(1,10);
-    users.emplace_back(2,10);
-    users.emplace_back(3,10);
+    users.push_back(makeUE(1, 10));
+    users.push_back(makeUE(2, 10));
+    users.push_back(makeUE(3, 10));
 
     RoundRobinScheduler scheduler{};
-    
-    if(scheduler.selectUE(users).id != 1){
+
+    if(scheduler.selectUE(users).getId() != 1){
         throw std::runtime_error("First selected UE should be UE 1");
     }
-    
-    if(scheduler.selectUE(users).id != 2){
+
+    if(scheduler.selectUE(users).getId() != 2){
         throw std::runtime_error("Second selected UE should be UE 2");
     }
 
-    if(scheduler.selectUE(users).id != 3){
+    if(scheduler.selectUE(users).getId() != 3){
         throw std::runtime_error("Third selected UE should be UE 3");
     }
 
-    if(scheduler.selectUE(users).id != 1){
+    if(scheduler.selectUE(users).getId() != 1){
         throw std::runtime_error("Fourth selected UE should be UE 1");
     }
 
@@ -69,17 +75,17 @@ void testRoundRobinEmptyList(){
     }
 
     if(exceptionCaught == false){
-        throw std::runtime_error("Selecting from an empty list should throw an exception"); 
+        throw std::runtime_error("Selecting from an empty list should throw an exception");
     }
 }
 
 void testRoundRobinSingleUser(){
     std::vector<UE> users;
-    users.emplace_back(7,10);
+    users.push_back(makeUE(7, 10));
 
     RoundRobinScheduler scheduler{};
     for(int i=0; i<5 ;i++){
-        if(scheduler.selectUE(users).id != 7){
+        if(scheduler.selectUE(users).getId() != 7){
             throw std::runtime_error("With a single user, the selected UE should always be UE 7");
         }
     }
@@ -91,14 +97,14 @@ void testRoundRobinSingleUser(){
 void testPFselection(){
     // same avergae throughput, different CQI
     std::vector<UE> users;
-    users.emplace_back(1,5);
-    users.emplace_back(2,15);
+    users.push_back(makeUE(1, 5));
+    users.push_back(makeUE(2, 15));
 
-    users[0].averageThroughput=100.0; 
-    users[1].averageThroughput=100.0; 
+    users[0].updateAverageThroughput(1000.0);
+    users[1].updateAverageThroughput(1000.0);
 
     ProportionalFairScheduler scheduler{};
-    if(scheduler.selectUE(users).id != 2){
+    if(scheduler.selectUE(users).getId() != 2){
         throw std::runtime_error("With same average throughput, the UE with higher CQI should be selected");
     }
 }
@@ -106,14 +112,14 @@ void testPFselection(){
 void testPFUsesHistory(){
     //same cqi different average throughput
     std::vector<UE> users;
-    users.emplace_back(1,10);
-    users.emplace_back(2,10);
+    users.push_back(makeUE(1, 10));
+    users.push_back(makeUE(2, 10));
 
-    users[0].averageThroughput=100.0;
-    users[1].averageThroughput=200.0;
+    users[0].updateAverageThroughput(1000.0);
+    users[1].updateAverageThroughput(2000.0);
 
     ProportionalFairScheduler scheduler{};
-    if(scheduler.selectUE(users).id != 1){
+    if(scheduler.selectUE(users).getId() != 1){
         throw std::runtime_error("With same CQI, the UE with lower average throughput should be selected");
     }
 
@@ -121,11 +127,11 @@ void testPFUsesHistory(){
 
 void testRFWithZeroHistory(){
     std::vector<UE> users;
-    users.emplace_back(1,5);
-    users.emplace_back(2,15);
+    users.push_back(makeUE(1, 5));
+    users.push_back(makeUE(2, 15));
 
     ProportionalFairScheduler scheduler{};
-    if(scheduler.selectUE(users).id != 2){
+    if(scheduler.selectUE(users).getId() != 2){
         throw std::runtime_error("With zero average throughput, the UE with higher CQI should be selected");
     }
 
@@ -133,14 +139,14 @@ void testRFWithZeroHistory(){
 
 void testPFTieBreaking(){
     std::vector<UE> users;
-    users.emplace_back(1,10);
-    users.emplace_back(2,10);
+    users.push_back(makeUE(1, 10));
+    users.push_back(makeUE(2, 10));
 
-    users[0].averageThroughput=100;
-    users[1].averageThroughput=100;
+    users[0].updateAverageThroughput(1000.0);
+    users[1].updateAverageThroughput(1000.0);
 
     ProportionalFairScheduler scheduler{};
-    if(scheduler.selectUE(users).id!=1){
+    if(scheduler.selectUE(users).getId()!=1){
         throw std::runtime_error("With same CQI and same average throughput, the first UE should be selected");
     }
 
@@ -160,24 +166,24 @@ void testPFEmptyList(){
     }
 
     if(exceptionCaught == false){
-        throw std::runtime_error("Selecting from an empty list should throw an exception"); 
+        throw std::runtime_error("Selecting from an empty list should throw an exception");
     }
 }
 
 void testSchedulerPolymorphism(){
     std::vector<UE> users;
-    users.emplace_back(1,5);
-    users.emplace_back(2,15);
+    users.push_back(makeUE(1, 5));
+    users.push_back(makeUE(2, 15));
 
     RoundRobinScheduler rr{};
     Scheduler& scheduler= rr; // Polymorphic behavior
-    if(scheduler.selectUE(users).id != 1){
+    if(scheduler.selectUE(users).getId() != 1){
         throw std::runtime_error("Polymorphic call to RoundRobinScheduler failed");
     }
 
     ProportionalFairScheduler pf{};
     Scheduler& scheduler2= pf; // Polymorphic behavior
-    if(scheduler2.selectUE(users).id != 2){
+    if(scheduler2.selectUE(users).getId() != 2){
         throw std::runtime_error("Polymorphic call to ProportionalFairScheduler failed");
     }
 }
